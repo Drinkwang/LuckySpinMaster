@@ -1,0 +1,208 @@
+[gd_scene load_steps=3 format=3 uid="uid://cfjgfbg61rlb1"]
+
+[ext_resource type="Script" path="res://Main.gd" id="1_0hdqr"]
+[ext_resource type="PackedScene" path="res://Wheel.tscn" id="2_wheel"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0hdqr")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "转盘抽奖程序"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LeftPanel" type="VBoxContainer" parent="VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PrizeConfig" type="Label" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+text = "奖品配置"
+horizontal_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="AddPrizeContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="NameContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer"]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/NameContainer"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "奖品名称:"
+
+[node name="PrizeNameInput" type="LineEdit" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/NameContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "输入奖品名称"
+
+[node name="CountContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer"]
+layout_mode = 2
+
+[node name="CountLabel" type="Label" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/CountContainer"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "奖品数量:"
+
+[node name="PrizeCountInput" type="SpinBox" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/CountContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 999.0
+value = 1.0
+
+[node name="ImageContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer"]
+layout_mode = 2
+
+[node name="ImageLabel" type="Label" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/ImageContainer"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "奖品图片:"
+
+[node name="ImagePathInput" type="LineEdit" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/ImageContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "选择图片路径（可选）"
+
+[node name="SelectImageBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/ImageContainer"]
+layout_mode = 2
+text = "选择"
+
+[node name="AddPrizeBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer"]
+layout_mode = 2
+text = "添加奖品"
+
+[node name="PrizeList" type="ItemList" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PrizeActions" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="RemovePrizeBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/PrizeActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "删除选中"
+
+[node name="ResetBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/PrizeActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "重置所有"
+
+[node name="FileActions" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="SaveBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/FileActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "保存数据"
+
+[node name="LoadBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/FileActions"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "加载数据"
+
+[node name="VSeparator" type="VSeparator" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+
+[node name="RightPanel" type="VBoxContainer" parent="VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="WishContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+
+[node name="WishLabel" type="Label" parent="VBoxContainer/HBoxContainer/RightPanel/WishContainer"]
+layout_mode = 2
+text = "许愿功能"
+horizontal_alignment = 1
+
+[node name="WishInputContainer" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/RightPanel/WishContainer"]
+layout_mode = 2
+
+[node name="WishInput" type="LineEdit" parent="VBoxContainer/HBoxContainer/RightPanel/WishContainer/WishInputContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "输入想要的奖品名称"
+
+[node name="WishBtn" type="Button" parent="VBoxContainer/HBoxContainer/RightPanel/WishContainer/WishInputContainer"]
+layout_mode = 2
+text = "许愿"
+
+[node name="HSeparator4" type="HSeparator" parent="VBoxContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+
+[node name="WheelInstance" parent="VBoxContainer/HBoxContainer/RightPanel" instance=ExtResource("2_wheel")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ResultLabel" type="Label" parent="VBoxContainer/HBoxContainer/RightPanel"]
+layout_mode = 2
+text = "点击转盘开始抽奖！"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FileDialog" type="FileDialog" parent="."]
+title = "Open a File"
+initial_position = 2
+size = Vector2i(800, 600)
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.png, *.jpg, *.jpeg ; 图片文件")
+
+[node name="SaveDialog" type="FileDialog" parent="."]
+initial_position = 2
+size = Vector2i(800, 600)
+access = 2
+filters = PackedStringArray("*.txt ; 文本文件")
+
+[node name="LoadDialog" type="FileDialog" parent="."]
+title = "Open a File"
+initial_position = 2
+size = Vector2i(800, 600)
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.txt ; 文本文件")
+
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/ImageContainer/SelectImageBtn" to="." method="_on_select_image_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/AddPrizeBtn" to="." method="_on_add_prize_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/PrizeActions/RemovePrizeBtn" to="." method="_on_remove_prize_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/PrizeActions/ResetBtn" to="." method="_on_reset_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/FileActions/SaveBtn" to="." method="_on_save_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/FileActions/LoadBtn" to="." method="_on_load_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/RightPanel/WishContainer/WishInputContainer/WishBtn" to="." method="_on_wish_btn_pressed"]
+[connection signal="prize_selected" from="VBoxContainer/HBoxContainer/RightPanel/WheelInstance" to="." method="_on_prize_selected"]
+[connection signal="file_selected" from="FileDialog" to="." method="_on_file_dialog_file_selected"]
+[connection signal="file_selected" from="SaveDialog" to="." method="_on_save_dialog_file_selected"]
+[connection signal="file_selected" from="LoadDialog" to="." method="_on_load_dialog_file_selected"]
