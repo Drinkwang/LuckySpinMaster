@@ -30,6 +30,7 @@ var colors: Array[Color] = [
 
 # 信号
 signal prize_selected(prize: Prize)
+signal request_draw_prize()  # 请求主程序进行抽奖
 
 func _ready():
 	print("转盘初始化")
@@ -180,18 +181,29 @@ func _on_spin_button_pressed():
 	if is_spinning or prizes.is_empty():
 		return
 	
-	start_spin()
+	# 发送抽奖请求信号，让主程序先进行抽奖
+	request_draw_prize.emit()
 
-# 开始旋转
-func start_spin():
+# 开始旋转（基于已确定的抽奖结果）
+func start_spin_with_result(selected_prize: Prize):
+	if is_spinning:
+		return
+		
+	# 找到选中奖品的索引
+	var selected_index = -1
+	for i in range(prizes.size()):
+		if prizes[i] == selected_prize:
+			selected_index = i
+			break
+	
+	if selected_index == -1:
+		print("错误：未找到选中的奖品")
+		return
+	
 	is_spinning = true
 	spin_button.disabled = true
 	
-	# 计算最终角度
-	var selected_index = _select_prize_by_probability()
-	if selected_index == -1:
-		return
-	
+	# 计算最终角度 - 基于实际抽奖结果
 	var angle_per_prize = 2 * PI / prizes.size()
 	var target_angle = selected_index * angle_per_prize + angle_per_prize * 0.5
 	
@@ -215,7 +227,7 @@ func start_spin():
 	tween.tween_method(_update_scale, 1.1, 1.0, 0.3)
 	
 	# 旋转完成回调
-	tween.tween_callback(_on_spin_complete.bind(selected_index))
+	tween.tween_callback(_on_spin_complete.bind(selected_prize))
 
 # 根据概率选择奖品
 func _select_prize_by_probability() -> int:
@@ -240,10 +252,9 @@ func _update_scale(scale_value: float):
 	wheel_canvas.queue_redraw()
 
 # 旋转完成
-func _on_spin_complete(selected_index: int):
+func _on_spin_complete(selected_prize: Prize):
 	is_spinning = false
 	spin_button.disabled = false
 	
-	if selected_index >= 0 and selected_index < prizes.size():
-		var selected_prize = prizes[selected_index]
-		prize_selected.emit(selected_prize)
+	# 发送选中奖品的信号
+	prize_selected.emit(selected_prize)

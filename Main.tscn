@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://cfjgfbg61rlb1"]
 
 [ext_resource type="Script" path="res://Main.gd" id="1_0hdqr"]
-[ext_resource type="PackedScene" path="res://Wheel.tscn" id="2_wheel"]
+[ext_resource type="PackedScene" uid="uid://bvxvxvxvxvxvy" path="res://Wheel.tscn" id="2_wheel"]
 
 [node name="Main" type="Control"]
 layout_mode = 3

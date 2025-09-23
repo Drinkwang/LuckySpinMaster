@@ -22,6 +22,7 @@ func _ready():
 	prize_manager = PrizeManager.new()
 	# 连接转盘信号
 	wheel.prize_selected.connect(_on_prize_selected)
+	wheel.request_draw_prize.connect(_on_request_draw_prize)  # 连接抽奖请求信号
 	# 连接奖品列表点击信号
 	prize_list.item_selected.connect(_on_prize_list_item_selected)
 	# 暂时不在初始化时更新显示，避免卡死
@@ -142,10 +143,19 @@ func _on_wish_btn_pressed():
 	else:
 		_show_message("许愿失败！奖品 %s 不存在！" % wish_name)
 
-# 转盘选中奖品
+# 处理抽奖请求（转盘发出的信号）
+func _on_request_draw_prize():
+	var selected_prize = prize_manager.draw_prize()
+	if selected_prize:
+		# 通知转盘开始基于结果的动画
+		wheel.start_spin_with_result(selected_prize)
+	else:
+		_show_message("没有可抽取的奖品！")
+
+# 转盘选中奖品（动画完成后的回调）
 func _on_prize_selected(prize: Prize):
 	if prize:
-		# 奖品已在转盘中被消耗，这里只需要更新显示和保存
+		# 奖品已在PrizeManager中被消耗，这里只需要更新显示和保存
 		_show_result("🎉 恭喜！抽中了：%s" % prize.name)
 		_update_display()
 		# 自动保存抽奖结果
