@@ -4,7 +4,7 @@ extends RefCounted
 
 # 奖品列表
 var prizes: Array[Prize] = []
-var wish_boost_rate: float = 0.10  # 许愿加成比例（10%绝对值）
+var wish_boost_rate: float = 0.01  # 许愿加成比例（1%绝对值）
 var total_wishes: int = 0  # 总许愿次数
 
 # 添加奖品

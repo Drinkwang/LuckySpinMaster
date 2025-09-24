@@ -33,14 +33,13 @@ signal prize_selected(prize: Prize)
 signal request_draw_prize()  # 请求主程序进行抽奖
 
 func _ready():
-	print("转盘初始化")
 	# 设置转盘画布的最小尺寸
 	wheel_canvas.custom_minimum_size = Vector2(400, 400)
 	wheel_canvas.queue_redraw()
 
 # 设置奖品数据
 func set_prizes(prize_list: Array[Prize]):
-	prizes = prize_list.filter(func(p): return p.has_remaining())
+	prizes = prize_list  # 不过滤，显示所有奖品
 	_preload_textures()
 	wheel_canvas.queue_redraw()
 
@@ -71,28 +70,27 @@ func _preload_textures():
 # 绘制转盘内容
 func draw_wheel_content(canvas: Control):
 	var center = canvas.size * 0.5  # 使用控件中心
-	print("转盘绘制开始，中心点: ", center, ", 奖品数量: ", prizes.size())
 	
 	# 绘制转盘外圈装饰
 	canvas.draw_arc(center, wheel_radius + 10, 0, 2 * PI, 64, Color.GOLD, 8.0)
 	canvas.draw_arc(center, wheel_radius + 5, 0, 2 * PI, 64, Color.WHITE, 3.0)
 	
 	if prizes.is_empty():
-		print("绘制空转盘")
 		# 绘制空转盘
 		_draw_sector(canvas, center, wheel_radius, 0, 2 * PI, Color.GRAY)
 		canvas.draw_string(ThemeDB.fallback_font, center - Vector2(50, 0), "暂无奖品", HORIZONTAL_ALIGNMENT_CENTER, -1, 16, Color.WHITE)
 		# 绘制中心装饰
 		canvas.draw_circle(center, 30, Color.GOLD)
 		canvas.draw_circle(center, 25, Color.WHITE)
-		print("空转盘绘制完成")
 		return
 	
 	var angle_per_prize = 2 * PI / prizes.size()
 	
 	for i in range(prizes.size()):
-		var start_angle = i * angle_per_prize + current_rotation
-		var end_angle = (i + 1) * angle_per_prize + current_rotation
+		# 调整起始角度，让第一个奖品从12点方向开始，顺时针排列
+		# 注意：Godot中角度是顺时针增加的，0度在3点方向
+		var start_angle = i * angle_per_prize + current_rotation - PI/2
+		var end_angle = (i + 1) * angle_per_prize + current_rotation - PI/2
 		
 		# 绘制扇形背景
 		var color = colors[i % colors.size()]
@@ -197,26 +195,113 @@ func start_spin_with_result(selected_prize: Prize):
 			break
 	
 	if selected_index == -1:
-		print("错误：未找到选中的奖品")
 		return
 	
 	is_spinning = true
 	spin_button.disabled = true
 	
-	# 计算最终角度 - 基于实际抽奖结果
+	# 计算最终角度 - 确保指针指向正确的奖品中央
 	var angle_per_prize = 2 * PI / prizes.size()
-	var target_angle = selected_index * angle_per_prize + angle_per_prize * 0.5
 	
-	# 添加多圈旋转（更多圈数更华丽）
-	var extra_rotations = randf_range(5.0, 8.0) * 2 * PI
-	final_angle = current_rotation + extra_rotations + (target_angle - current_rotation)
+	print("=== 目标角度计算过程 ===")
+	print("选中奖品索引: ", selected_index)
+	print("选中奖品名称: ", prizes[selected_index].name)
+	print("每个奖品角度: ", angle_per_prize, " 弧度 (", rad_to_deg(angle_per_prize), " 度)")
+	
+	# 最关键的修正：我发现问题在于我们需要让选中奖品的中心角度为-PI/2
+	# 但是从调试看，选中奖品2的中心角度是43.57度，不是-90度
+	# 这说明我们的计算还是有问题
+	
+	# 让我重新分析：
+	# 绘制公式：奖品i的中心角度 = i * angle_per_prize + angle_per_prize/2 + current_rotation - PI/2
+	# 我们希望：selected_index * angle_per_prize + angle_per_prize/2 + final_rotation - PI/2 = -PI/2
+	# 解得：final_rotation = -selected_index * angle_per_prize - angle_per_prize/2
+	
+	# 但是！我发现了真正的问题：我们需要考虑绘制的起始位置
+	# 当rotation=0时，奖品0的中心应该在12点方向（-PI/2）
+	# 所以奖品i的中心应该在：-PI/2 + i * angle_per_prize + angle_per_prize/2
+	
+	# 重新设计：我们希望选中奖品的中心在-PI/2位置
+	# 所以：-PI/2 + selected_index * angle_per_prize + angle_per_prize/2 + rotation_offset = -PI/2
+	# 解得：rotation_offset = -selected_index * angle_per_prize - angle_per_prize/2
+	
+	# 但这还不对，让我直接从绘制公式反推：
+	# 绘制时：center_angle = i * angle_per_prize + angle_per_prize/2 + current_rotation - PI/2
+	# 我们希望选中奖品的center_angle = -PI/2
+	# 所以：selected_index * angle_per_prize + angle_per_prize/2 + target_rotation - PI/2 = -PI/2
+	# 解得：target_rotation = -selected_index * angle_per_prize - angle_per_prize/2
+	
+	# 彻底重新设计角度计算 - 使用简单直接的方法
+	# 问题根源：Tween动画无法精确处理大角度值
+	
+	print("=== 新的角度计算方法 ===")
+	
+	# 1. 计算选中奖品应该停在的目标角度（标准化）
+	var target_rotation = -selected_index * angle_per_prize - angle_per_prize/2
+	while target_rotation < 0:
+		target_rotation += 2 * PI
+	while target_rotation >= 2 * PI:
+		target_rotation -= 2 * PI
+	
+	print("目标标准化角度: ", rad_to_deg(target_rotation), " 度")
+	
+	# 2. 计算当前角度的标准化值
+	var current_normalized = fmod(current_rotation, 2 * PI)
+	if current_normalized < 0:
+		current_normalized += 2 * PI
+	
+	print("当前标准化角度: ", rad_to_deg(current_normalized), " 度")
+	
+	# 3. 计算最小旋转距离
+	var angle_diff = target_rotation - current_normalized
+	if angle_diff < 0:
+		angle_diff += 2 * PI
+	
+	print("最小旋转距离: ", rad_to_deg(angle_diff), " 度")
+	
+	# 4. 添加整数圈的旋转（2-3圈）
+	var extra_turns = randi_range(2, 3)
+	var extra_rotation = extra_turns * 2 * PI
+	
+	print("额外旋转圈数: ", extra_turns, " 圈 (", rad_to_deg(extra_rotation), " 度)")
+	
+	# 5. 计算最终角度 - 关键：使用标准化的基础
+	# 不再累加到current_rotation，而是直接计算到目标位置
+	final_angle = target_rotation + extra_rotation
+	
+	print("最终目标角度: ", rad_to_deg(final_angle), " 度")
+	
+	# 6. 验证计算
+	var final_normalized = fmod(final_angle, 2 * PI)
+	if final_normalized < 0:
+		final_normalized += 2 * PI
+	
+	var expected_center = selected_index * angle_per_prize + angle_per_prize/2 + final_normalized - PI/2
+	var normalized_center = fmod(expected_center, 2 * PI)
+	if normalized_center > PI:
+		normalized_center -= 2 * PI
+	elif normalized_center < -PI:
+		normalized_center += 2 * PI
+	
+	print("验证：最终标准化角度: ", rad_to_deg(final_normalized), " 度")
+	print("验证：选中奖品中心角度: ", rad_to_deg(normalized_center), " 度 (期望-90度)")
+	print("角度误差: ", rad_to_deg(abs(normalized_center - (-PI/2))), " 度")
+	
+	# 直接使用计算好的final_angle，确保动画到达正确位置
+	print("开始旋转动画，从 ", rad_to_deg(current_rotation), " 度 到 ", rad_to_deg(final_angle), " 度")
+	
+	# 根据旋转距离动态调整旋转时间（3-6秒）
+	var total_rotation_distance = abs(final_angle - current_rotation)
+	var dynamic_duration = lerp(3.0, 6.0, clamp((total_rotation_distance - 3.0 * 2 * PI) / (3.0 * 2 * PI), 0.0, 1.0))
+	
+	print("旋转距离: ", rad_to_deg(total_rotation_distance), " 度，动画时长: ", dynamic_duration, " 秒")
 	
 	# 创建华丽的旋转动画
 	var tween = create_tween()
 	tween.set_parallel(true)  # 允许并行动画
 	
-	# 主旋转动画 - 使用更复杂的缓动
-	var rotation_tween = tween.tween_method(_update_rotation, current_rotation, final_angle, spin_duration)
+	# 主旋转动画 - 确保精确到达final_angle
+	var rotation_tween = tween.tween_method(_update_rotation, current_rotation, final_angle, dynamic_duration)
 	rotation_tween.set_ease(Tween.EASE_OUT)
 	rotation_tween.set_trans(Tween.TRANS_QUART)
 	
@@ -226,7 +311,7 @@ func start_spin_with_result(selected_prize: Prize):
 	scale_tween.set_trans(Tween.TRANS_BACK)
 	tween.tween_method(_update_scale, 1.1, 1.0, 0.3)
 	
-	# 旋转完成回调
+	# 旋转完成回调 - 确保使用正确的选中奖品
 	tween.tween_callback(_on_spin_complete.bind(selected_prize))
 
 # 根据概率选择奖品
@@ -244,6 +329,7 @@ func _select_prize_by_probability() -> int:
 # 更新旋转角度
 func _update_rotation(angle: float):
 	current_rotation = angle
+	# 移除频繁的调试输出，只在动画结束时输出
 	wheel_canvas.queue_redraw()
 
 # 更新缩放效果
@@ -255,6 +341,48 @@ func _update_scale(scale_value: float):
 func _on_spin_complete(selected_prize: Prize):
 	is_spinning = false
 	spin_button.disabled = false
+	
+	print("=== 动画完成，最终角度验证 ===")
+	print("动画结束时的current_rotation: ", rad_to_deg(current_rotation), " 度")
+	
+	# 打印最终角度状态
+	print("=== 旋转完成后的角度状态 ===")
+	print("12点方向角度: ", -PI/2, " 弧度 (", rad_to_deg(-PI/2), " 度)")
+	print("最终旋转角度: ", current_rotation, " 弧度 (", rad_to_deg(current_rotation), " 度)")
+	
+	var angle_per_prize = 2 * PI / prizes.size()
+	print("每个奖品角度: ", angle_per_prize, " 弧度 (", rad_to_deg(angle_per_prize), " 度)")
+	
+	for i in range(prizes.size()):
+		var start_angle = i * angle_per_prize + current_rotation - PI/2
+		var end_angle = (i + 1) * angle_per_prize + current_rotation - PI/2
+		var center_angle = start_angle + angle_per_prize * 0.5
+		
+		# 标准化角度到[-PI, PI]范围进行比较
+		var normalized_center = center_angle
+		while normalized_center > PI:
+			normalized_center -= 2 * PI
+		while normalized_center < -PI:
+			normalized_center += 2 * PI
+		
+		print("奖品", i+1, " (", prizes[i].name, "):")
+		print("  起始角度: ", start_angle, " 弧度 (", rad_to_deg(start_angle), " 度)")
+		print("  结束角度: ", end_angle, " 弧度 (", rad_to_deg(end_angle), " 度)")
+		print("  中心角度: ", center_angle, " 弧度 (", rad_to_deg(center_angle), " 度)")
+		print("  标准化中心角度: ", normalized_center, " 弧度 (", rad_to_deg(normalized_center), " 度)")
+		
+		if prizes[i] == selected_prize:
+			print("  *** 这是选中的奖品 ***")
+			# 检查是否真的对准了12点方向
+			var pointer_angle = -PI/2
+			var angle_diff = abs(normalized_center - pointer_angle)
+			if angle_diff > PI:
+				angle_diff = 2 * PI - angle_diff
+			print("  与12点方向的角度差: ", rad_to_deg(angle_diff), " 度")
+			
+			# 如果角度差太大，说明有问题
+			if angle_diff > PI/18:  # 10度容差
+				print("  警告：角度差过大，可能存在计算或动画问题！")
 	
 	# 发送选中奖品的信号
 	prize_selected.emit(selected_prize)

@@ -137,7 +137,7 @@ func _on_wish_btn_pressed():
 	if prize_manager.make_wish(wish_name):
 		wish_input.text = ""
 		_update_display()
-		_show_message("许愿成功！%s 的中奖概率增加了10%！" % wish_name)
+		_show_message("许愿成功！%s 的中奖概率增加了1%！" % wish_name)
 		# 自动保存许愿数据
 		_auto_save_data()
 	else:
@@ -155,6 +155,9 @@ func _on_request_draw_prize():
 # 转盘选中奖品（动画完成后的回调）
 func _on_prize_selected(prize: Prize):
 	if prize:
+		# 延迟显示结果，让用户看到转盘停止的位置
+		await get_tree().create_timer(0.5).timeout
+		
 		# 奖品已在PrizeManager中被消耗，这里只需要更新显示和保存
 		_show_result("🎉 恭喜！抽中了：%s" % prize.name)
 		_update_display()
