@@ -192,14 +192,72 @@ func save_to_file(file_path: String) -> bool:
 func load_from_file(file_path: String) -> bool:
 	var file = FileAccess.open(file_path, FileAccess.READ)
 	if file == null:
+		print("无法打开文件: ", file_path)
 		return false
 	
 	clear_all()
 	
-	# 简单的数据解析（这里可以根据需要扩展）
 	var content = file.get_as_text()
 	file.close()
 	
-	# 这里可以添加更复杂的解析逻辑
-	# 目前只是基础实现
-	return true
+	print("开始解析文件内容...")
+	
+	# 解析文件内容
+	var lines = content.split("\n")
+	var current_prize = null
+	var in_prize_section = false
+	
+	for line in lines:
+		print("正在处理行: '", line, "'")
+		
+		# 检查是否进入奖品详情部分
+		if line.strip_edges() == "=== 奖品详情 ===":
+			in_prize_section = true
+			print("进入奖品详情部分")
+			continue
+		
+		# 如果不在奖品部分，跳过
+		if not in_prize_section:
+			continue
+		
+		# 解析奖品信息
+		if line.strip_edges().begins_with("奖品 "):
+			# 开始新奖品
+			if current_prize != null:
+				# 保存前一个奖品
+				print("保存奖品: ", current_prize.name, ", 数量: ", current_prize.total_count)
+				prizes.append(current_prize)
+			current_prize = Prize.new("", 0, "")  # 使用正确的构造函数参数
+			print("开始解析奖品: ", line.strip_edges())
+		elif line.begins_with("  名称: "):
+			if current_prize != null:
+				current_prize.name = line.substr(6).strip_edges()
+				print("设置名称: '", current_prize.name, "'")
+		elif line.begins_with("  总数量: "):
+			if current_prize != null:
+				current_prize.total_count = line.substr(7).strip_edges().to_int()
+				print("设置总数量: ", current_prize.total_count)
+		elif line.begins_with("  剩余数量: "):
+			if current_prize != null:
+				current_prize.remaining_count = line.substr(8).strip_edges().to_int()
+				print("设置剩余数量: ", current_prize.remaining_count)
+		elif line.begins_with("  图片路径: "):
+			if current_prize != null:
+				current_prize.image_path = line.substr(8).strip_edges()
+				print("设置图片路径: '", current_prize.image_path, "'")
+		elif line.strip_edges() != "":
+			print("未识别的行: '", line, "'")
+	
+	# 保存最后一个奖品
+	if current_prize != null:
+		print("保存最后一个奖品: ", current_prize.name, ", 数量: ", current_prize.total_count)
+		prizes.append(current_prize)
+	
+	# 重新计算概率
+	_recalculate_probabilities()
+	
+	print("加载完成，共加载 ", prizes.size(), " 个奖品")
+	for prize in prizes:
+		print("奖品: ", prize.name, ", 数量: ", prize.total_count, ", 图片: ", prize.image_path)
+	
+	return prizes.size() > 0

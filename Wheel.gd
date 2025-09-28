@@ -162,9 +162,12 @@ func _draw_textured_sector(canvas: Control, center: Vector2, radius: float, star
 		var angle = start_angle + (end_angle - start_angle) * i / segments
 		var point = center + Vector2(cos(angle), sin(angle)) * radius
 		points.append(point)
-		# 计算UV坐标，将扇形映射到纹理
-		var uv_x = 0.5 + cos(angle) * 0.5
-		var uv_y = 0.5 + sin(angle) * 0.5
+		
+		# 改进UV映射：更多显示图像中间部分
+		# 缩小UV范围，让图像中心部分占据更多扇形区域
+		var uv_scale = 0.3  # 缩放因子，越小显示的图像中心区域越多
+		var uv_x = 0.5 + cos(angle) * uv_scale
+		var uv_y = 0.5 + sin(angle) * uv_scale
 		uvs.append(Vector2(uv_x, uv_y))
 	
 	# 绘制带纹理的多边形
@@ -259,8 +262,8 @@ func start_spin_with_result(selected_prize: Prize):
 	
 	print("最小旋转距离: ", rad_to_deg(angle_diff), " 度")
 	
-	# 4. 添加整数圈的旋转（2-3圈）
-	var extra_turns = randi_range(2, 3)
+	# 4. 添加整数圈的旋转（3-6圈，增加视觉效果）
+	var extra_turns = randi_range(3, 6)
 	var extra_rotation = extra_turns * 2 * PI
 	
 	print("额外旋转圈数: ", extra_turns, " 圈 (", rad_to_deg(extra_rotation), " 度)")
@@ -290,9 +293,9 @@ func start_spin_with_result(selected_prize: Prize):
 	# 直接使用计算好的final_angle，确保动画到达正确位置
 	print("开始旋转动画，从 ", rad_to_deg(current_rotation), " 度 到 ", rad_to_deg(final_angle), " 度")
 	
-	# 根据旋转距离动态调整旋转时间（3-6秒）
+	# 根据旋转距离动态调整旋转时间（4-8秒，让转盘转得更久）
 	var total_rotation_distance = abs(final_angle - current_rotation)
-	var dynamic_duration = lerp(3.0, 6.0, clamp((total_rotation_distance - 3.0 * 2 * PI) / (3.0 * 2 * PI), 0.0, 1.0))
+	var dynamic_duration = lerp(4.0, 8.0, clamp((total_rotation_distance - 3.0 * 2 * PI) / (6.0 * 2 * PI), 0.0, 1.0))
 	
 	print("旋转距离: ", rad_to_deg(total_rotation_distance), " 度，动画时长: ", dynamic_duration, " 秒")
 	
@@ -300,10 +303,10 @@ func start_spin_with_result(selected_prize: Prize):
 	var tween = create_tween()
 	tween.set_parallel(true)  # 允许并行动画
 	
-	# 主旋转动画 - 确保精确到达final_angle
+	# 主旋转动画 - 使用更慢的缓动让转盘转得更久
 	var rotation_tween = tween.tween_method(_update_rotation, current_rotation, final_angle, dynamic_duration)
 	rotation_tween.set_ease(Tween.EASE_OUT)
-	rotation_tween.set_trans(Tween.TRANS_QUART)
+	rotation_tween.set_trans(Tween.TRANS_CUBIC)  # 使用更平缓的缓动
 	
 	# 添加转盘缩放效果
 	var scale_tween = tween.tween_method(_update_scale, 1.0, 1.1, 0.3)
