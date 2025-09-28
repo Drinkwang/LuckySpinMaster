@@ -101,6 +101,18 @@ text = "选择"
 layout_mode = 2
 text = "添加奖品"
 
+[node name="PrizeListHeader" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/LeftPanel"]
+layout_mode = 2
+
+[node name="PrizeListLabel" type="Label" parent="VBoxContainer/HBoxContainer/LeftPanel/PrizeListHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "添加奖品"
+
+[node name="ToggleCountBtn" type="Button" parent="VBoxContainer/HBoxContainer/LeftPanel/PrizeListHeader"]
+layout_mode = 2
+text = "隐藏数量"
+
 [node name="PrizeList" type="ItemList" parent="VBoxContainer/HBoxContainer/LeftPanel"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -197,6 +209,7 @@ filters = PackedStringArray("*.txt ; 文本文件")
 
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/ImageContainer/SelectImageBtn" to="." method="_on_select_image_btn_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/AddPrizeBtn" to="." method="_on_add_prize_btn_pressed"]
+[connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/PrizeListHeader/ToggleCountBtn" to="." method="_on_toggle_count_btn_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/PrizeActions/RemovePrizeBtn" to="." method="_on_remove_prize_btn_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/PrizeActions/ResetBtn" to="." method="_on_reset_btn_pressed"]
 [connection signal="pressed" from="VBoxContainer/HBoxContainer/LeftPanel/FileActions/SaveBtn" to="." method="_on_save_btn_pressed"]

@@ -6,6 +6,7 @@ extends Control
 @onready var prize_count_input: SpinBox = $VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/CountContainer/PrizeCountInput
 @onready var image_path_input: LineEdit = $VBoxContainer/HBoxContainer/LeftPanel/AddPrizeContainer/ImageContainer/ImagePathInput
 @onready var prize_list: ItemList = $VBoxContainer/HBoxContainer/LeftPanel/PrizeList
+@onready var toggle_count_btn: Button = $VBoxContainer/HBoxContainer/LeftPanel/PrizeListHeader/ToggleCountBtn
 @onready var wish_input: LineEdit = $VBoxContainer/HBoxContainer/RightPanel/WishContainer/WishInputContainer/WishInput
 @onready var result_label: Label = $VBoxContainer/HBoxContainer/RightPanel/ResultLabel
 @onready var wheel: Control = $VBoxContainer/HBoxContainer/RightPanel/WheelInstance
@@ -17,6 +18,9 @@ extends Control
 
 # 奖品管理器
 var prize_manager: PrizeManager
+
+# 数量显示控制
+var show_count: bool = true
 
 func _ready():
 	prize_manager = PrizeManager.new()
@@ -137,11 +141,11 @@ func _on_wish_btn_pressed():
 	if prize_manager.make_wish(wish_name):
 		wish_input.text = ""
 		_update_display()
-		_show_message("许愿成功！%s 的中奖概率增加了1%！" % wish_name)
+		_show_message("许愿成功！{0} 的中奖概率增加了1%！".format([wish_name]))
 		# 自动保存许愿数据
 		_auto_save_data()
 	else:
-		_show_message("许愿失败！奖品 %s 不存在！" % wish_name)
+		_show_message("许愿失败！奖品 {0} 不存在！".format([wish_name]))
 
 # 处理抽奖请求（转盘发出的信号）
 func _on_request_draw_prize():
@@ -159,7 +163,7 @@ func _on_prize_selected(prize: Prize):
 		await get_tree().create_timer(0.5).timeout
 		
 		# 奖品已在PrizeManager中被消耗，这里只需要更新显示和保存
-		_show_result("🎉 恭喜！抽中了：%s" % prize.name)
+		_show_result("🎉 恭喜！抽中了：{0}".format([prize.name]))
 		_update_display()
 		# 自动保存抽奖结果
 		_auto_save_data()
@@ -175,7 +179,9 @@ func _update_display():
 func _update_prize_list():
 	prize_list.clear()
 	for prize in prize_manager.prizes:
-		var display_text = "%s (剩余:%d/%d)" % [prize.name, prize.remaining_count, prize.total_count]
+		var display_text = prize.name
+		if show_count:
+			display_text += " (剩余:{0}/{1})".format([prize.remaining_count, prize.total_count])
 		if prize.wish_count > 0:
 			display_text += " [已许愿]"
 		prize_list.add_item(display_text)
@@ -219,6 +225,15 @@ func _show_result(message: String):
 	# 创建一个简单的高亮效果
 	var tween = create_tween()
 	tween.tween_property(result_label, "modulate", Color.WHITE, 2.0)
+
+# 切换数量显示按钮点击
+func _on_toggle_count_btn_pressed():
+	show_count = !show_count
+	if show_count:
+		toggle_count_btn.text = "隐藏数量"
+	else:
+		toggle_count_btn.text = "显示数量"
+	_update_prize_list()
 
 # 自动保存数据到默认文件
 func _auto_save_data():

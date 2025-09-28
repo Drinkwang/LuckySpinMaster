@@ -38,7 +38,7 @@ func add_wish():
 # 获取奖品信息字符串
 func get_info() -> String:
 	var wish_status = "是" if wish_count > 0 else "否"
-	return "奖品: %s | 剩余: %d/%d | 概率: %.2f%% | 已许愿: %s" % [name, remaining_count, total_count, current_probability * 100, wish_status]
+	return "奖品: {0} | 剩余: {1}/{2} | 概率: {3:.2f}% | 已许愿: {4}".format([name, remaining_count, total_count, current_probability * 100, wish_status])
 
 # 重置奖品（恢复到初始状态）
 func reset():
