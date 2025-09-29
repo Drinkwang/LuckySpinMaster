@@ -101,8 +101,11 @@ func draw_prize() -> Prize:
 		cumulative_probability += prize.current_probability
 		if random_value <= cumulative_probability:
 			prize.consume()
-			# 清除许愿状态（许愿单次生效）
-			prize.wish_count = 0
+			# 如果该奖品有许愿状态，增加总许愿次数
+			if prize.wish_count > 0:
+				prize.total_wish_count += 1
+			# 清除所有奖品的许愿状态（许愿单次生效）
+			_clear_all_wishes()
 			_recalculate_probabilities()
 			return prize
 	
@@ -110,8 +113,11 @@ func draw_prize() -> Prize:
 	if not available_prizes.is_empty():
 		var last_prize = available_prizes[-1]
 		last_prize.consume()
-		# 清除许愿状态（许愿单次生效）
-		last_prize.wish_count = 0
+		# 如果该奖品有许愿状态，增加总许愿次数
+		if last_prize.wish_count > 0:
+			last_prize.total_wish_count += 1
+		# 清除所有奖品的许愿状态（许愿单次生效）
+		_clear_all_wishes()
 		_recalculate_probabilities()
 		return last_prize
 	
@@ -181,6 +187,7 @@ func save_to_file(file_path: String) -> bool:
 		file.store_line("  剩余数量: " + str(prize.remaining_count))
 		var wish_status = "是" if prize.wish_count > 0 else "否"
 		file.store_line("  已许愿: " + wish_status)
+		file.store_line("  许愿次数: " + str(prize.total_wish_count))
 		file.store_line("  当前概率: " + str(prize.current_probability * 100) + "%")
 		file.store_line("  图片路径: " + prize.image_path)
 		file.store_line("")
@@ -241,6 +248,10 @@ func load_from_file(file_path: String) -> bool:
 			if current_prize != null:
 				current_prize.remaining_count = line.substr(8).strip_edges().to_int()
 				print("设置剩余数量: ", current_prize.remaining_count)
+		elif line.begins_with("  许愿次数: "):
+			if current_prize != null:
+				current_prize.total_wish_count = line.substr(8).strip_edges().to_int()
+				print("设置许愿次数: ", current_prize.total_wish_count)
 		elif line.begins_with("  图片路径: "):
 			if current_prize != null:
 				current_prize.image_path = line.substr(8).strip_edges()
@@ -261,3 +272,8 @@ func load_from_file(file_path: String) -> bool:
 		print("奖品: ", prize.name, ", 数量: ", prize.total_count, ", 图片: ", prize.image_path)
 	
 	return prizes.size() > 0
+
+# 清除所有奖品的许愿状态
+func _clear_all_wishes():
+	for prize in prizes:
+		prize.wish_count = 0

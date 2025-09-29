@@ -8,7 +8,8 @@ var total_count: int  # 总数量
 var remaining_count: int  # 剩余数量
 var base_probability: float  # 基础概率
 var current_probability: float  # 当前概率（包含许愿加成）
-var wish_count: int = 0  # 被许愿的次数
+var wish_count: int = 0  # 被许愿的次数（当前许愿状态，0或1）
+var total_wish_count: int = 0  # 总许愿次数（累计记录）
 var image_path: String = ""  # 奖品图片路径
 
 # 构造函数
@@ -38,10 +39,11 @@ func add_wish():
 # 获取奖品信息字符串
 func get_info() -> String:
 	var wish_status = "是" if wish_count > 0 else "否"
-	return "奖品: {0} | 剩余: {1}/{2} | 概率: {3:.2f}% | 已许愿: {4}".format([name, remaining_count, total_count, current_probability * 100, wish_status])
+	return "奖品: {0} | 剩余: {1}/{2} | 概率: {3:.2f}% | 许愿次数: {4}".format([name, remaining_count, total_count, current_probability * 100, total_wish_count])
 
 # 重置奖品（恢复到初始状态）
 func reset():
 	remaining_count = total_count
 	wish_count = 0
+	total_wish_count = 0
 	current_probability = base_probability
